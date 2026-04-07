@@ -1,9 +1,10 @@
 {
   "name": "n8n-nodes-dachflow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n Community Nodes fuer DACH-Business-Software: sevDesk, Lexoffice",
   "keywords": [
     "n8n-community-node-package",
+    "n8n",
     "sevdesk",
     "lexoffice",
     "dach",
@@ -11,7 +12,12 @@
     "accounting",
     "german",
     "invoice",
-    "bookkeeping"
+    "bookkeeping",
+    "automation",
+    "rechnungen",
+    "kontakte",
+    "belege",
+    "trigger"
   ],
   "license": "MIT",
   "author": {
