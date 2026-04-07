@@ -1,0 +1,59 @@
+{
+  "name": "n8n-nodes-dachflow",
+  "version": "0.1.0",
+  "description": "n8n Community Nodes fuer DACH-Business-Software: sevDesk, Lexoffice",
+  "keywords": [
+    "n8n-community-node-package",
+    "sevdesk",
+    "lexoffice",
+    "dach",
+    "buchhaltung",
+    "accounting",
+    "german",
+    "invoice",
+    "bookkeeping"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "MaKri",
+    "email": "info@makri.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/markheinsohn-ctrl/n8n-nodes-dachflow"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc && npm run copy-assets",
+    "copy-assets": "cp nodes/SevDesk/sevdesk.svg dist/nodes/SevDesk/ && cp nodes/Lexoffice/lexoffice.svg dist/nodes/Lexoffice/",
+    "dev": "npx @n8n/node-cli dev",
+    "lint": "eslint nodes credentials --ext .ts",
+    "test": "jest",
+    "prepublishOnly": "npm run build"
+  },
+  "files": ["dist"],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/SevDeskApi.credentials.js",
+      "dist/credentials/LexofficeApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/SevDesk/SevDesk.node.js",
+      "dist/nodes/SevDesk/SevDeskTrigger.node.js",
+      "dist/nodes/Lexoffice/Lexoffice.node.js",
+      "dist/nodes/Lexoffice/LexofficeTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.0",
+    "typescript": "^5.5.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": ">=1.0.0"
+  }
+}

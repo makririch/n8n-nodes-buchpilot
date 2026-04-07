@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "instanceId": "dachflow-template",
+    "templateId": "dachflow-invoice-booking-v1"
+  },
+  "name": "DACHflow: Rechnungs-Buchung (sevDesk → Lexoffice Beleg)",
+  "nodes": [
+    {
+      "id": "trigger-1",
+      "name": "Neue sevDesk Rechnung",
+      "type": "n8n-nodes-dachflow.sevDeskTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {
+        "event": "newInvoice"
+      },
+      "credentials": {
+        "sevDeskApi": {
+          "id": "CREDENTIAL_ID",
+          "name": "sevDesk API"
+        }
+      }
+    },
+    {
+      "id": "get-invoice",
+      "name": "Rechnungsdaten laden",
+      "type": "n8n-nodes-dachflow.sevDesk",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "parameters": {
+        "resource": "invoice",
+        "operation": "get",
+        "invoiceId": "={{ $json.id }}"
+      },
+      "credentials": {
+        "sevDeskApi": {
+          "id": "CREDENTIAL_ID",
+          "name": "sevDesk API"
+        }
+      }
+    },
+    {
+      "id": "mapping",
+      "name": "Mapping: sevDesk → Lexoffice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [680, 300],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-1",
+              "name": "voucherType",
+              "value": "purchaseinvoice",
+              "type": "string"
+            },
+            {
+              "id": "assign-2",
+              "name": "voucherDate",
+              "value": "={{ $json.invoiceDate }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-3",
+              "name": "totalGrossAmount",
+              "value": "={{ Number($json.sumGross) }}",
+              "type": "number"
+            },
+            {
+              "id": "assign-4",
+              "name": "taxRatePercentage",
+              "value": 19,
+              "type": "number"
+            },
+            {
+              "id": "assign-5",
+              "name": "rechnungsnummer",
+              "value": "={{ $json.invoiceNumber }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-6",
+              "name": "sumNet",
+              "value": "={{ Number($json.sumNet) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "lexoffice-voucher",
+      "name": "Lexoffice: Beleg buchen",
+      "type": "n8n-nodes-dachflow.lexoffice",
+      "typeVersion": 1,
+      "position": [900, 300],
+      "parameters": {
+        "resource": "voucher",
+        "operation": "create",
+        "voucherType": "={{ $json.voucherType }}",
+        "voucherDate": "={{ $json.voucherDate }}",
+        "totalGrossAmount": "={{ $json.totalGrossAmount }}",
+        "taxRatePercentage": "={{ $json.taxRatePercentage }}"
+      },
+      "credentials": {
+        "lexofficeApi": {
+          "id": "CREDENTIAL_ID",
+          "name": "Lexoffice API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Neue sevDesk Rechnung": {
+      "main": [
+        [
+          {
+            "node": "Rechnungsdaten laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnungsdaten laden": {
+      "main": [
+        [
+          {
+            "node": "Mapping: sevDesk → Lexoffice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapping: sevDesk → Lexoffice": {
+      "main": [
+        [
+          {
+            "node": "Lexoffice: Beleg buchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "DACHflow"
+    }
+  ]
+}
